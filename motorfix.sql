@@ -170,7 +170,7 @@ INSERT INTO vehiculo (matricula, id_cliente, marca, modelo, anio) VALUES
 
 INSERT INTO cita (id_cita, matricula, id_mecanico, fecha_hora, tipo_servicio, motivo, estado, horas, precio_hora) VALUES
     (1, '5678BCD', 3,    '2026-10-22 11:00:00', 'Revisión', 'Cambio de aceite',  'finalizada', 1.00, 45.00),
-    (2, '1234KLM', NULL, '2026-10-28 09:30:00', 'Avería',   'Ruido al frenar',   'pendiente',  NULL, NULL),
+    (2, '1234KLM', NULL, '2026-12-09 09:30:00', 'Avería',   'Ruido al frenar',   'pendiente',  NULL, NULL),
     (3, '9012FGH', 3,    '2026-10-29 12:00:00', 'Avería',   'Cambio de embrague','confirmada', NULL, NULL);
 
 INSERT INTO cita_pieza (id_cita, referencia, descripcion, unidades, precio) VALUES
