@@ -86,6 +86,24 @@ switch ($request["action"]){
             break;
         }
 
+        //si deja de ser mecanico no puede tener reparaciones a medias: nadie podria terminarlas
+        //(el ya no entraria al panel de mecanico y la oficina solo asigna citas pendientes)
+        if ($obtenido["rol"] == "mecanico" && $nuevoRol != "mecanico") {
+            $cita = new Cita();
+            $abiertas = 0;
+            foreach ($cita->getCitasMecanico($id_usuario) as $fila) {
+                if ($fila["estado"] == "confirmada" || $fila["estado"] == "en_curso") {
+                    $abiertas++;
+                }
+            }
+
+            if ($abiertas > 0) {
+                $success = false;
+                $msg = $obtenido["nombre"] . " tiene " . $abiertas . " reparaciones sin terminar. Tiene que acabarlas antes de cambiarle el rol";
+                break;
+            }
+        }
+
         //creamos el usuario con los mismos datos y el rol nuevo (updateUsuario no toca la contraseña)
         $usuario = new Usuario($obtenido["email"], null, $obtenido["nombre"], $nuevoRol, $id_usuario);
         $usuario->updateUsuario();

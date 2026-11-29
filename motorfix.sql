@@ -233,11 +233,11 @@ INSERT INTO vehiculo (matricula, id_cliente, marca, modelo, anio) VALUES
 INSERT INTO cita (id_cita, matricula, id_mecanico, fecha_hora, tipo_servicio, motivo, estado, horas, precio_hora) VALUES
     (4, '4521LTB', 6, '2026-11-03 09:00:00', 'Revisión', 'Revisión de los 60.000 km', 'finalizada', 1.50, 50.00),
     (5, '3149LNP', 7, '2026-11-10 10:30:00', 'Avería', 'Vibración al frenar', 'finalizada', 2.00, 55.00),
-    (6, '2475KWS', 3, '2026-11-14 12:00:00', 'Pre-ITV', 'Revisión antes de pasar la ITV', 'finalizada', 1.00, 45.00),
+    (6, '2475KWS', 3, '2026-11-13 12:00:00', 'Pre-ITV', 'Revisión antes de pasar la ITV', 'finalizada', 1.00, 45.00),
     (7, '3356LJT', 7, '2026-11-18 08:30:00', 'Avería', 'Aviso de fallo en la suspensión neumática', 'finalizada', 3.00, 55.00),
     (8, '6620MBD', NULL, '2026-11-20 17:00:00', 'Avería', 'Pintar el paragolpes trasero (no hacemos chapa y pintura)', 'rechazada', NULL, NULL),
     (9, '7194LGN', 7, '2026-11-27 09:30:00', 'Revisión', 'Cambio de aceite y filtros', 'en_curso', NULL, NULL),
-    (10, '1937LBR', 6, '2026-11-28 11:00:00', 'Avería', 'Testigo de motor encendido', 'en_curso', 1.00, 50.00),
+    (10, '1937LBR', 6, '2026-11-26 11:00:00', 'Avería', 'Testigo de motor encendido', 'en_curso', 1.00, 50.00),
     (11, '9310MPG', 3, '2026-12-01 11:30:00', 'Neumáticos', 'Cambiar los neumáticos traseros', 'confirmada', NULL, NULL),
     (12, '7788LJK', 7, '2026-12-02 10:00:00', 'Neumáticos', 'Cambio de los 4 neumáticos', 'confirmada', NULL, NULL),
     (13, '8062MFC', NULL, '2026-12-03 09:00:00', 'Pre-ITV', 'Le toca la primera ITV', 'pendiente', NULL, NULL),
@@ -259,5 +259,5 @@ INSERT INTO cita_pieza (id_cita, referencia, descripcion, unidades, precio) VALU
 INSERT INTO factura (numero, id_cita, fecha, base_imponible, iva_pct, cuota_iva, total) VALUES
     ('2026-0002', 4, '2026-11-03', 201.30, 21.00, 42.27, 243.57),
     ('2026-0003', 5, '2026-11-10', 352.50, 21.00, 74.03, 426.53),
-    ('2026-0004', 6, '2026-11-14', 109.90, 21.00, 23.08, 132.98),
+    ('2026-0004', 6, '2026-11-13', 109.90, 21.00, 23.08, 132.98),
     ('2026-0005', 7, '2026-11-18', 855.00, 21.00, 179.55, 1034.55);

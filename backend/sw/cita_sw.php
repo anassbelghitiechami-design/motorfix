@@ -54,6 +54,30 @@ switch ($request["action"]){
             break;
         }
 
+        //el taller abre de lunes a viernes de 8:00 a 18:00
+        //date("N") devuelve el dia de la semana: 1 = lunes ... 6 = sabado, 7 = domingo
+        $diaSemana = date("N", strtotime($nueva["fecha_hora"]));
+        if ($diaSemana >= 6) {
+            $success = false;
+            $msg = "El taller solo abre de lunes a viernes";
+            break;
+        }
+
+        //la hora viene como "09:30", y al tener siempre 2 cifras se puede comparar como texto
+        if ($nueva["hora"] < "08:00" || $nueva["hora"] >= "18:00") {
+            $success = false;
+            $msg = "El horario del taller es de 8:00 a 18:00";
+            break;
+        }
+
+        //el tipo de servicio tiene que ser uno de los del formulario (in_array busca un valor dentro de un array)
+        $servicios = ["Revisión", "Avería", "Neumáticos", "Pre-ITV"];
+        if (!in_array($nueva["tipo_servicio"], $servicios)) {
+            $success = false;
+            $msg = "Ese tipo de servicio no existe";
+            break;
+        }
+
         //comprobamos que el vehiculo es del cliente que pide la cita
         $vehiculo = new Vehiculo($nueva["matricula"]);
         $obtenido = $vehiculo->getVehiculo();
