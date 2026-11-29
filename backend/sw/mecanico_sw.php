@@ -66,6 +66,16 @@ switch ($request["action"]){
 
         //el mecanico solo puede ir hacia delante: confirmada -> en_curso -> finalizada
         if ($obtenido["estado"] == "confirmada" && $nuevoEstado == "en_curso") {
+            //no se puede empezar antes del dia de la cita (el coche aun no esta en el taller)
+            //fecha_hora viene como "2026-12-01 11:30:00": substr se queda con los 10 primeros caracteres, "2026-12-01".
+            //Con el formato año-mes-dia las fechas se pueden comparar como texto
+            $diaCita = substr($obtenido["fecha_hora"], 0, 10);
+            $hoy = date("Y-m-d");
+            if ($hoy < $diaCita) {
+                $success = false;
+                $msg = "Esta reparacion no se puede empezar hasta el dia de la cita (" . date("d/m/Y", strtotime($diaCita)) . ")";
+                break;
+            }
             $msg = "Reparacion empezada";
         } else if ($obtenido["estado"] == "en_curso" && $nuevoEstado == "finalizada") {
             //para poder facturar hace falta saber cuanto se ha trabajado
