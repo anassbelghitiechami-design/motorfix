@@ -3,7 +3,7 @@ require_once __DIR__ . '/../model/Cita.php';
 require_once __DIR__ . '/../model/Vehiculo.php';
 require_once __DIR__ . '/control_acceso.php';
 
-//De momento solo el cliente usa este sw (oficina y mecanico lo usaran en la semana 5)
+
 comprobarAcceso(["cliente"]);
 
 //Indicar que es una respuesta JSON, es decir, para que la web reconozca el archivo como un JSON

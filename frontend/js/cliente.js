@@ -25,7 +25,7 @@ buttonSolicitar.addEventListener("click", (event) => {
 //al pulsar "+ Añadir vehículo" dejamos el formulario vacio (el enlace ya lo muestra al ir a #nuevoVehiculo)
 const enlaceAnadir = document.getElementById("anadirVehiculo");
 enlaceAnadir.addEventListener("click", (event) => {
-    prepararFormulario(null);
+    prepararFormulario(null);// Este metodo viene de abjo
 });
 
 //al boton Guardar vehículo le añadimos un escuchador tipo click
@@ -336,7 +336,7 @@ function pintarCitas(citas){
         const cita = citas[i];
 
         //fecha_hora viene como "2026-10-28 09:30:00"
-        const partes = cita.fecha_hora.split(" ");
+        const partes = cita.fecha_hora.split(" "); //split(" ") corta el texto por cada espacio y devuelve un array:
         const fecha = partes[0].split("-");      //["2026", "10", "28"]
         const hora = partes[1].substring(0, 5);  //"09:30"
 
@@ -434,7 +434,7 @@ function solicitarCita(){
     .then((res) => res.json())
     .then((response) => {
         console.log("Success:", response);
-
+        
         if (response.success) {
             mostrarMensaje(response.msg, "exito");
             document.getElementById("formCita").reset();

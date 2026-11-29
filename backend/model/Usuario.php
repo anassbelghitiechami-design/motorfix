@@ -140,8 +140,8 @@ class Usuario
         $stmt->execute();
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($fila && password_verify($passwordPlano, $fila['password'])) {
-            unset($fila['password']);
+        if ($fila && password_verify($passwordPlano, $fila['password'])) { //Comprueba si la contraseña escrita corresponde al hash guardado. El hash no se descifra: se compara.
+            unset($fila['password']);//borra el hash para   que no salga en el navegador
             return $fila;
         }
         return false;
