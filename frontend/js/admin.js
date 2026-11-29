@@ -139,6 +139,7 @@ function pintarUsuarios(usuarios){
         crearCelda(fila, usuario.email);
         const celdaRol = crearCelda(fila, "");
         const celdaGuardar = crearCelda(fila, "");
+        const celdaPrecio = crearCelda(fila, "");
 
         if (usuario.rol == "cliente") {
             celdaRol.textContent = textosRol[usuario.rol];
@@ -161,6 +162,26 @@ function pintarUsuarios(usuarios){
                 cambiarRol(usuario, select.value);
             });
             celdaGuardar.appendChild(boton);
+        }
+
+        //solo los mecanicos tienen tarifa: un input con su precio y un boton para guardarlo
+        if (usuario.rol == "mecanico") {
+            const inputPrecio = document.createElement("input");
+            inputPrecio.type = "number";
+            inputPrecio.min = "0";
+            inputPrecio.step = "0.01";
+            inputPrecio.className = "input-precio";
+            inputPrecio.value = usuario.precio_hora;
+            inputPrecio.setAttribute("aria-label", "Precio por hora de " + usuario.nombre);
+            celdaPrecio.appendChild(inputPrecio);
+
+            const botonPrecio = crearBoton("Guardar precio", "boton boton-pequeno");
+            botonPrecio.addEventListener("click", (event) => {
+                cambiarPrecioHora(usuario, inputPrecio.value);
+            });
+            celdaPrecio.appendChild(botonPrecio);
+        } else {
+            celdaPrecio.textContent = "—";
         }
 
         tabla.appendChild(fila);
@@ -200,6 +221,42 @@ function cambiarRol(usuario, nuevoRol){
             mostrarMensaje(response.msg, "error");
         }
         listarUsuarios(); //si ha fallado, el desplegable vuelve a su rol de verdad
+    })
+    .catch(function (error) {
+        console.log("Hubo un problema con la peticion fetch:" + error.message);
+        mostrarMensaje("No se ha podido conectar con el servidor", "error");
+    });
+}
+
+
+//cambia la tarifa por hora de un mecanico. Las reparaciones ya guardadas se quedan con su precio
+function cambiarPrecioHora(usuario, nuevoPrecio){
+    if (nuevoPrecio == "") {
+        mostrarMensaje("Escribe el precio por hora de " + usuario.nombre, "error");
+        return;
+    }
+
+    let request = {};
+    request.action = "cambiarPrecioHora";
+    request.data = { id_usuario: usuario.id_usuario, precio_hora: nuevoPrecio };
+
+    fetch(urlAdmin, {
+        method: "POST",
+        body: JSON.stringify(request),
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    .then(response => response.json())
+    .then(response => {
+        console.log(response);
+
+        if (response.success) {
+            mostrarMensaje(response.msg, "exito");
+        } else {
+            mostrarMensaje(response.msg, "error");
+        }
+        listarUsuarios(); //si ha fallado, el input vuelve al precio de verdad
     })
     .catch(function (error) {
         console.log("Hubo un problema con la peticion fetch:" + error.message);

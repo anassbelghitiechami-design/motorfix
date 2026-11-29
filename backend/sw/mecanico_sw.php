@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../model/Cita.php';
 require_once __DIR__ . '/../model/CitaPieza.php';
+require_once __DIR__ . '/../model/Usuario.php';
 require_once __DIR__ . '/control_acceso.php';
 
 //Solo los mecanicos usan este sw (control_acceso.php ya hace el session_start)
@@ -46,6 +47,13 @@ switch ($request["action"]){
         $msg = "Hoja de trabajo obtenida correctamente";
         break;
 
+    case "miPrecioHora":
+        //la tarifa la pone el admin; el mecanico solo la puede ver
+        $usuario = new Usuario(null, null, null, null, $id_mecanico);
+        $data = $usuario->getPrecioHora();
+        $msg = "Precio por hora obtenido correctamente";
+        break;
+
     case "cambiarEstado":
         $nuevoEstado = $request["data"]["estado"];
         $obtenido = citaDelMecanico($request["data"]["id_cita"], $id_mecanico);
@@ -63,7 +71,7 @@ switch ($request["action"]){
             //para poder facturar hace falta saber cuanto se ha trabajado
             if ($obtenido["horas"] === null || $obtenido["precio_hora"] === null) {
                 $success = false;
-                $msg = "Antes de terminar guarda las horas trabajadas y el precio por hora";
+                $msg = "Antes de terminar guarda las horas trabajadas";
                 break;
             }
             $msg = "Reparacion terminada. La oficina ya puede hacer la factura";
@@ -80,7 +88,6 @@ switch ($request["action"]){
 
     case "guardarManoObra":
         $horas = $request["data"]["horas"];
-        $precio_hora = $request["data"]["precio_hora"];
         $obtenido = citaDelMecanico($request["data"]["id_cita"], $id_mecanico);
 
         if (!$obtenido || $obtenido["estado"] != "en_curso") {
@@ -90,16 +97,21 @@ switch ($request["action"]){
         }
 
         //is_numeric comprueba que el texto es un numero (en la BD quitamos los CHECK, por eso se valida aqui)
-        if (!is_numeric($horas) || !is_numeric($precio_hora) || $horas < 0 || $precio_hora < 0) {
+        if (!is_numeric($horas) || $horas < 0) {
             $success = false;
-            $msg = "Las horas y el precio por hora tienen que ser numeros positivos";
+            $msg = "Las horas tienen que ser un numero positivo";
             break;
         }
+
+        //el precio no lo manda el navegador: se coge la tarifa del mecanico que ha puesto el admin
+        //y se copia en la cita, asi si luego cambia la tarifa esta reparacion se queda con el precio de ese dia
+        $usuario = new Usuario(null, null, null, null, $id_mecanico);
+        $precio_hora = $usuario->getPrecioHora();
 
         $cita = new Cita($obtenido["id_cita"], $obtenido["matricula"], $obtenido["fecha_hora"], $obtenido["tipo_servicio"],
             $obtenido["motivo"], $obtenido["estado"], $obtenido["id_mecanico"], $horas, $precio_hora);
         $cita->updateCita();
-        $msg = "Mano de obra guardada";
+        $msg = "Mano de obra guardada: " . $horas . " h x " . number_format($precio_hora, 2, ",", "") . " €/h";
         break;
 
     case "listarPiezas":

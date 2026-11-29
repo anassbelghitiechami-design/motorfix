@@ -6,6 +6,9 @@ const urlMecanico = "../backend/sw/mecanico_sw.php";
 //cita que el mecanico tiene abierta abajo (null si no ha abierto ninguna)
 let citaAbierta = null;
 
+//tarifa por hora del mecanico (la pone el admin). Se pide al abrir la pagina
+let miPrecioHora = null;
+
 //textos que se enseñan para cada estado de la BD
 const textosEstado = {
     pendiente: "Pendiente",
@@ -15,8 +18,9 @@ const textosEstado = {
     finalizada: "Finalizada"
 };
 
-//al abrir la pagina pedimos la hoja de trabajo
+//al abrir la pagina pedimos la hoja de trabajo y la tarifa del mecanico
 listarHoja();
+pedirPrecioHora();
 
 //botones para cambiar el estado de la reparacion abierta
 const buttonEmpezar = document.getElementById("empezar");
@@ -61,6 +65,35 @@ function listarHoja(){
 
         if (response.success) {
             pintarHoja(response.data);
+        } else {
+            mostrarMensaje(response.msg, "error");
+        }
+    })
+    .catch(function (error) {
+        console.log("Hubo un problema con la peticion fetch:" + error.message);
+        mostrarMensaje("No se ha podido conectar con el servidor", "error");
+    });
+}
+
+
+//pide al sw la tarifa por hora de este mecanico y la guarda en miPrecioHora
+function pedirPrecioHora(){
+    let request = {};
+    request.action = "miPrecioHora";
+
+    fetch(urlMecanico, {
+        method: "POST",
+        body: JSON.stringify(request),
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    .then(response => response.json())
+    .then(response => {
+        console.log(response);
+
+        if (response.success) {
+            miPrecioHora = response.data;
         } else {
             mostrarMensaje(response.msg, "error");
         }
@@ -148,12 +181,14 @@ function abrirReparacion(cita){
 
     //las horas se rellenan con lo que ya habia guardado
     document.getElementById("horas").value = cita.horas ? cita.horas : "";
-    document.getElementById("precioHora").value = cita.precio_hora ? cita.precio_hora : "";
+    //si ya se guardaron las horas se enseña el precio que se copio en la cita; si no, la tarifa actual del mecanico
+    const precio = cita.precio_hora ? cita.precio_hora : miPrecioHora;
+    document.getElementById("precioHora").value = precio ? formatearEuros(precio) + "/h" : "";
 
     //las horas y las piezas solo se pueden tocar mientras el coche esta en el taller
     const editable = cita.estado == "en_curso";
     //los ids de los inputs y botones de los dos formularios
-    const campos = ["horas", "precioHora", "guardarManoObra", "referencia", "descripcion", "unidades", "precioPieza", "anadirPieza"];
+    const campos = ["horas", "guardarManoObra", "referencia", "descripcion", "unidades", "precioPieza", "anadirPieza"];
     for (let i = 0; i < campos.length; i++) {
         document.getElementById(campos[i]).disabled = !editable;
     }
@@ -171,10 +206,10 @@ function guardarManoObra(){
     let manoObra = {};
     manoObra.id_cita = citaAbierta.id_cita;
     manoObra.horas = document.getElementById("horas").value;
-    manoObra.precio_hora = document.getElementById("precioHora").value;
+    //el precio no se manda: lo pone el servidor con la tarifa del mecanico (asi no se puede cambiar desde el navegador)
 
-    if (manoObra.horas == "" || manoObra.precio_hora == "") {
-        mostrarMensaje("Escribe las horas trabajadas y el precio por hora", "error");
+    if (manoObra.horas == "") {
+        mostrarMensaje("Escribe las horas trabajadas", "error");
         return;
     }
 

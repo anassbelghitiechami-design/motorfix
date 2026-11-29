@@ -99,6 +99,31 @@ switch ($request["action"]){
         $msg = "Rol de " . $obtenido["nombre"] . " cambiado a " . $nuevoRol;
         break;
 
+    case "cambiarPrecioHora":
+        $id_usuario = $request["data"]["id_usuario"];
+        $precio_hora = $request["data"]["precio_hora"];
+
+        //is_numeric comprueba que el texto es un numero (en la BD no hay CHECK, por eso se valida aqui)
+        if (!is_numeric($precio_hora) || $precio_hora < 0) {
+            $success = false;
+            $msg = "El precio por hora tiene que ser un numero positivo";
+            break;
+        }
+
+        $usuario = new Usuario(null, null, null, null, $id_usuario);
+        $obtenido = $usuario->getUsuario();
+
+        //solo tienen tarifa los que ahora mismo son mecanicos
+        if (!$obtenido || $obtenido["rol"] != "mecanico" || !$usuario->esMecanico()) {
+            $success = false;
+            $msg = "Ese usuario no es un mecanico";
+            break;
+        }
+
+        $usuario->updatePrecioHora($precio_hora);
+        $msg = "Precio por hora de " . $obtenido["nombre"] . " cambiado a " . number_format($precio_hora, 2, ",", "") . " €";
+        break;
+
     default:
         $success = false;
         $msg = "Accion no soportada";

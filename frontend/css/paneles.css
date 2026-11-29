@@ -202,6 +202,12 @@ p {
     border-width: 1px;
 }
 
+/* input del precio por hora en la tabla de usuarios del admin */
+.input-precio {
+    width: 90px;
+    margin-right: 8px;
+}
+
 /* ---------- Formularios dentro de una tarjeta ---------- */
 
 .form-tarjeta {

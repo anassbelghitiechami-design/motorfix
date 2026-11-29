@@ -45,11 +45,13 @@ CREATE TABLE cliente (
 
 -- ---------------------------------------------------------------------
 -- MECANICO (subtipo de USUARIO)
--- No tiene atributos propios, pero sí la relación "atiende" con CITA.
+-- Atributo propio: precio_hora (tarifa que le pone el administrador).
+-- También tiene la relación "atiende" con CITA.
 -- Tenerlo como tabla garantiza que solo un mecánico puede atender citas.
 -- ---------------------------------------------------------------------
 CREATE TABLE mecanico (
     id_usuario  INT UNSIGNED PRIMARY KEY,
+    precio_hora DECIMAL(8,2) NOT NULL DEFAULT 45.00,
     CONSTRAINT fk_mecanico_usuario FOREIGN KEY (id_usuario)
         REFERENCES usuario (id_usuario)
         ON DELETE CASCADE ON UPDATE CASCADE
@@ -75,6 +77,8 @@ CREATE TABLE vehiculo (
 -- recibe:  VEHICULO (0-n) — CITA (1-1, E)  -> matricula NOT NULL
 -- atiende: MECANICO (0-n) — CITA (0-1)     -> id_mecanico NULL
 -- mano_obra es un atributo compuesto -> horas + precio_hora.
+-- precio_hora se copia de la tarifa del mecánico al guardar las horas:
+-- así, si el admin cambia la tarifa, las reparaciones antiguas no cambian.
 -- ---------------------------------------------------------------------
 CREATE TABLE cita (
     id_cita        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -153,7 +157,7 @@ INSERT INTO usuario (id_usuario, email, password, nombre, rol) VALUES
     (4, 'ana@motorfix.test',      @pass, 'Ana García',    'cliente'),
     (5, 'luis@motorfix.test',     @pass, 'Luis Pérez',    'cliente');
 
-INSERT INTO mecanico (id_usuario) VALUES (3);
+INSERT INTO mecanico (id_usuario, precio_hora) VALUES (3, 45.00);
 
 INSERT INTO cliente (id_usuario, dni, telefono, calle, numero, cp, localidad) VALUES
     (4, '12345678A', '600111222', 'Calle Mayor', '10', '03201', 'Elche'),
