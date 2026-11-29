@@ -54,7 +54,8 @@ switch ($request["action"]){
             break;
         }
 
-        //el taller abre de lunes a viernes de 8:00 a 18:00
+        //Esto lo añadi en la correccion de errores (Sprint 6): antes se podia pedir cita un domingo a las 3 de la mañana,
+        //solo se miraba que la fecha fuera futura. El taller abre de lunes a viernes de 8:00 a 18:00
         //date("N") devuelve el dia de la semana: 1 = lunes ... 6 = sabado, 7 = domingo
         $diaSemana = date("N", strtotime($nueva["fecha_hora"]));
         if ($diaSemana >= 6) {

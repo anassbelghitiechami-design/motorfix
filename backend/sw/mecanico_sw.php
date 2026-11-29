@@ -66,7 +66,8 @@ switch ($request["action"]){
 
         //el mecanico solo puede ir hacia delante: confirmada -> en_curso -> finalizada
         if ($obtenido["estado"] == "confirmada" && $nuevoEstado == "en_curso") {
-            //no se puede empezar antes del dia de la cita (el coche aun no esta en el taller)
+            //Esto lo añadi en la correccion de errores (Sprint 6): antes el mecanico podia empezar una reparacion
+            //de dentro de dos semanas. No se puede empezar antes del dia de la cita (el coche aun no esta en el taller)
             //fecha_hora viene como "2026-12-01 11:30:00": substr se queda con los 10 primeros caracteres, "2026-12-01".
             //Con el formato año-mes-dia las fechas se pueden comparar como texto
             $diaCita = substr($obtenido["fecha_hora"], 0, 10);
