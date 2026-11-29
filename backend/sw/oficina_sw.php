@@ -56,6 +56,14 @@ switch ($request["action"]){
             break;
         }
 
+        //Esto lo añadi en la correccion de errores (Sprint 6): antes se podia confirmar una cita de un dia que ya habia pasado.
+        //Esas citas solo se pueden rechazar. strtotime pasa la fecha a segundos para compararla con la hora actual (time())
+        if (strtotime($obtenido["fecha_hora"]) < time()) {
+            $success = false;
+            $msg = "La fecha de esta cita ya ha pasado. Solo se puede rechazar";
+            break;
+        }
+
         //creamos la cita con los mismos datos pero confirmada y con el mecanico, y la guardamos
         $cita = new Cita($obtenido["id_cita"], $obtenido["matricula"], $obtenido["fecha_hora"], $obtenido["tipo_servicio"],
             $obtenido["motivo"], "confirmada", $id_mecanico, $obtenido["horas"], $obtenido["precio_hora"]);
