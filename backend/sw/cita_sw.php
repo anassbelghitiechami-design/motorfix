@@ -54,6 +54,14 @@ switch ($request["action"]){
             break;
         }
 
+        //Correccion de errores (Sprint 6): antes se podia pedir cita para el año 2099.
+        //Como mucho se puede pedir con 3 meses de antelacion (strtotime("+3 months") es la fecha de dentro de 3 meses)
+        if (strtotime($nueva["fecha_hora"]) > strtotime("+3 months")) {
+            $success = false;
+            $msg = "Solo se puede pedir cita para los proximos 3 meses";
+            break;
+        }
+
         //Esto lo añadi en la correccion de errores (Sprint 6): antes se podia pedir cita un domingo a las 3 de la mañana,
         //solo se miraba que la fecha fuera futura. El taller abre de lunes a viernes de 8:00 a 18:00
         //date("N") devuelve el dia de la semana: 1 = lunes ... 6 = sabado, 7 = domingo
@@ -99,6 +107,23 @@ switch ($request["action"]){
             break;
         }
 
+        //Correccion de errores (Sprint 6): antes un mismo coche podia tener varias citas abiertas a la vez.
+        //Si ya tiene una pendiente, confirmada o en el taller, no se puede pedir otra
+        $cita = new Cita();
+        $tieneAbierta = false;
+        foreach ($cita->getCitasCliente($id_cliente) as $fila) {
+            if ($fila["matricula"] == $nueva["matricula"] &&
+                ($fila["estado"] == "pendiente" || $fila["estado"] == "confirmada" || $fila["estado"] == "en_curso")) {
+                $tieneAbierta = true;
+            }
+        }
+
+        if ($tieneAbierta) {
+            $success = false;
+            $msg = "Este vehiculo ya tiene una cita abierta. Espera a que termine o cancelala";
+            break;
+        }
+
         //la cita empieza en estado pendiente hasta que la oficina la valide
         $cita = new Cita(null, $nueva["matricula"], $nueva["fecha_hora"], $nueva["tipo_servicio"], $nueva["motivo"]);
 
@@ -113,6 +138,39 @@ switch ($request["action"]){
             $success = false;
             $msg = "Error al solicitar la cita";
         }
+        break;
+
+    case "cancelar":
+        //Correccion de errores (Sprint 6): el cliente no podia anular una cita, solo la oficina rechazarla.
+        //Solo se pueden cancelar las pendientes: una confirmada ya tiene mecanico asignado y hay que llamar al taller
+        $cita = new Cita($request["data"]["id_cita"]);
+        $obtenido = $cita->getCita();
+
+        //comprobamos que la cita es de un coche de este cliente
+        $esSuya = false;
+        if ($obtenido) {
+            $vehiculo = new Vehiculo($obtenido["matricula"]);
+            $coche = $vehiculo->getVehiculo();
+            if ($coche && $coche["id_cliente"] == $id_cliente) {
+                $esSuya = true;
+            }
+        }
+
+        if (!$esSuya) {
+            $success = false;
+            $msg = "Esa cita no existe o no es tuya";
+            break;
+        }
+
+        if ($obtenido["estado"] != "pendiente") {
+            $success = false;
+            $msg = "Solo se pueden cancelar las citas pendientes. Si ya esta confirmada llama al taller";
+            break;
+        }
+
+        //una cita pendiente no tiene piezas ni factura, asi que se puede borrar
+        $cita->deleteCita();
+        $msg = "Cita cancelada";
         break;
 
     default:

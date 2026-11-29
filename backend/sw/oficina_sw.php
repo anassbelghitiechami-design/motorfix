@@ -64,6 +64,23 @@ switch ($request["action"]){
             break;
         }
 
+        //Correccion de errores (Sprint 6): antes a un mecanico se le podian asignar dos coches a la misma hora.
+        //Recorremos sus citas y si ya tiene una confirmada o en el taller a esa hora no se puede
+        $citasMecanico = new Cita();
+        $ocupado = false;
+        foreach ($citasMecanico->getCitasMecanico($id_mecanico) as $fila) {
+            if ($fila["fecha_hora"] == $obtenido["fecha_hora"] &&
+                ($fila["estado"] == "confirmada" || $fila["estado"] == "en_curso")) {
+                $ocupado = true;
+            }
+        }
+
+        if ($ocupado) {
+            $success = false;
+            $msg = "Ese mecanico ya tiene otra reparacion a esa hora. Elige otro";
+            break;
+        }
+
         //creamos la cita con los mismos datos pero confirmada y con el mecanico, y la guardamos
         $cita = new Cita($obtenido["id_cita"], $obtenido["matricula"], $obtenido["fecha_hora"], $obtenido["tipo_servicio"],
             $obtenido["motivo"], "confirmada", $id_mecanico, $obtenido["horas"], $obtenido["precio_hora"]);

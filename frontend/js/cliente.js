@@ -377,12 +377,63 @@ function pintarCitas(citas){
         estado.textContent = textosEstado[cita.estado];
         fila.appendChild(estado);
 
+        //las citas pendientes se pueden cancelar (mismo boton ✕ que el de borrar vehiculo)
+        if (cita.estado == "pendiente") {
+            const botonCancelar = document.createElement("button");
+            botonCancelar.type = "button";
+            botonCancelar.className = "boton-cuadrado boton-borrar";
+            botonCancelar.textContent = "✕";
+            botonCancelar.title = "Cancelar cita";
+            botonCancelar.addEventListener("click", (event) => {
+                cancelarCita(cita);
+            });
+            fila.appendChild(botonCancelar);
+        }
+
         lista.appendChild(fila);
 
         if (cita.estado == "en_curso") {
             pintarReparacion(cita, fecha);
         }
     }
+}
+
+
+//cancela una cita pendiente (el servidor comprueba que es del cliente y que sigue pendiente)
+function cancelarCita(cita){
+    let seguro = confirm("¿Seguro que quieres cancelar la cita del " + cita.marca + " " + cita.modelo + "?");
+    if (!seguro) {
+        return;
+    }
+
+    let request = {};
+    request.action = "cancelar";
+    request.data = {
+        id_cita: cita.id_cita
+    };
+
+    fetch(urlCita, {
+        method: "POST",
+        body: JSON.stringify(request),
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    .then((res) => res.json())
+    .then((response) => {
+        console.log("Success:", response);
+
+        if (response.success) {
+            mostrarMensaje(response.msg, "exito");
+            listarCitas();
+        } else {
+            mostrarMensaje(response.msg, "error");
+        }
+    })
+    .catch((error) => {
+        console.error("Error:", error);
+        mostrarMensaje("No se ha podido conectar con el servidor", "error");
+    });
 }
 
 
