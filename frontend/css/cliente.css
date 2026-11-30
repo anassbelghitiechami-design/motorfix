@@ -102,6 +102,14 @@ p {
     justify-content: space-between;
     align-items: flex-end;
     gap: 16px;
+    /* cabecera con una foto del taller: el degradado negro va de izquierda (donde esta el texto)
+       a derecha, para que el saludo se lea y a la derecha se vean el coche y los elevadores */
+    min-height: 220px;
+    padding: 32px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.88) 15%, rgba(0, 0, 0, 0.45) 55%, rgba(0, 0, 0, 0.2)),
+                url("../img/taller-bmw.jpg") center 72% / cover no-repeat;
 }
 
 .saludo p {
@@ -577,6 +585,8 @@ p {
     .saludo {
         flex-direction: column;
         align-items: stretch;
+        min-height: 0;
+        padding: 20px;
     }
 
     .saludo h1 {
