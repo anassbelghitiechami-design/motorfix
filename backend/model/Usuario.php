@@ -59,6 +59,84 @@ class Usuario
         return $fila;
     }
 
+    // Devuelve los mecánicos (id y nombre) para el desplegable de la oficina
+    // Se mira tambien el rol porque si el admin le quita el rol de mecanico su fila en mecanico se queda
+    // (para no perder a quien hizo las reparaciones antiguas)
+    function getMecanicos()
+    {
+        $sql = "SELECT u.id_usuario, u.nombre
+                FROM usuario u
+                JOIN mecanico m ON m.id_usuario = u.id_usuario
+                WHERE u.rol = 'mecanico'
+                ORDER BY u.nombre";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $filas;
+    }
+
+    // Devuelve todos los usuarios (sin la contraseña) para el panel del admin
+    // LEFT JOIN para que salgan tambien los que no son mecanicos (a esos precio_hora les sale NULL)
+    function getUsuarios()
+    {
+        $sql = "SELECT u.id_usuario, u.email, u.nombre, u.rol, m.precio_hora
+                FROM usuario u
+                LEFT JOIN mecanico m ON m.id_usuario = u.id_usuario
+                ORDER BY u.rol, u.nombre";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $filas;
+    }
+
+    // Devuelve true si el usuario del objeto ya esta en la tabla mecanico
+    function esMecanico()
+    {
+        $sql = "SELECT id_usuario FROM mecanico WHERE id_usuario = :id_usuario";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':id_usuario', $this->id_usuario, PDO::PARAM_INT);
+        $stmt->execute();
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($fila) {
+            return true;
+        }
+        return false;
+    }
+
+    // Da de alta al usuario del objeto en la tabla mecanico (especializacion de usuario)
+    // precio_hora no se pone: la BD le da el DEFAULT (45.00) y luego el admin lo puede cambiar
+    function insertMecanico()
+    {
+        $sql = "INSERT INTO mecanico (id_usuario) VALUES (:id_usuario)";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':id_usuario', $this->id_usuario, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
+    // Devuelve la tarifa por hora del mecanico del objeto (o false si no esta en la tabla mecanico)
+    function getPrecioHora()
+    {
+        $sql = "SELECT precio_hora FROM mecanico WHERE id_usuario = :id_usuario";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':id_usuario', $this->id_usuario, PDO::PARAM_INT);
+        $stmt->execute();
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($fila) {
+            return $fila["precio_hora"];
+        }
+        return false;
+    }
+
+    // Cambia la tarifa por hora del mecanico del objeto (solo lo hace el admin)
+    function updatePrecioHora($precio_hora)
+    {
+        $sql = "UPDATE mecanico SET precio_hora = :precio_hora WHERE id_usuario = :id_usuario";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':precio_hora', $precio_hora, PDO::PARAM_STR);
+        $stmt->bindParam(':id_usuario', $this->id_usuario, PDO::PARAM_INT);
+        $stmt->execute();
+    }
+
     // Borra el usuario (si es cliente o mecánico, su fila en cliente/mecanico se borra en cascada)
     function deleteUsuario()
     {
@@ -91,8 +169,8 @@ class Usuario
         $stmt->execute();
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($fila && password_verify($passwordPlano, $fila['password'])) {
-            unset($fila['password']);
+        if ($fila && password_verify($passwordPlano, $fila['password'])) { //Comprueba si la contraseña escrita corresponde al hash guardado. El hash no se descifra: se compara.
+            unset($fila['password']);//borra el hash para   que no salga en el navegador
             return $fila;
         }
         return false;
