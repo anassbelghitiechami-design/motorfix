@@ -2,6 +2,15 @@
    MotorFix · Pantalla de Registro de cliente
    ========================================================= */
 
+/* ---------- Fondo ---------- */
+
+/* foto del taller detras del formulario, muy oscurecida para que el formulario se lea bien.
+   fixed: la foto se queda quieta al hacer scroll */
+body {
+    background: linear-gradient(rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.9)),
+                url("../img/taller-mercedes.jpg") center / cover no-repeat fixed;
+}
+
 /* ---------- Cabecera ---------- */
 
 .cabecera-registro {

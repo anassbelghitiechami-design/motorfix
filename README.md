@@ -10,3 +10,7 @@ Gestión de un taller mecánico: clientes, citas, reparaciones y facturas.
 
 Los usuarios de prueba y su contraseña están al principio de los datos de prueba de `motorfix.sql`
 (`admin@motorfix.test`, `oficina@motorfix.test`, `mecanico@motorfix.test`, `ana@motorfix.test`...).
+
+## Imágenes
+
+Las fotos de `frontend/img/` son de [Unsplash](https://unsplash.com) (licencia gratuita, uso libre).

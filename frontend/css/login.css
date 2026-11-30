@@ -14,6 +14,10 @@
     flex: 1 1 420px;
     padding: 56px;
     border-right: 1px solid var(--borde);
+    /* foto del taller de fondo con un degradado negro encima para que se lea el texto blanco.
+       Se ponen dos fondos separados por coma: el primero (el degradado) queda por encima de la foto */
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 15%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.25)),
+                url("../img/taller-llave.jpg") 47% center / cover no-repeat;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
