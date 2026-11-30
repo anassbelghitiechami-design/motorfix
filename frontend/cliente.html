@@ -151,8 +151,8 @@
                         </div>
 
                         <div class="campo">
-                            <label for="hora">Hora</label>
-                            <input type="time" id="hora" name="hora" required>
+                            <label for="hora">Hora (de lunes a viernes de 8:00 a 18:00, festivos cerrado)</label>
+                            <input type="time" id="hora" name="hora" min="08:00" max="17:59" required>
                         </div>
                     </div>
 
@@ -176,10 +176,8 @@
                 <!-- Facturas (las pintará cliente.js) -->
                 <section id="facturas" class="tarjeta" aria-labelledby="tituloFacturas">
                     <h2 id="tituloFacturas">Facturas</h2>
-                    <!-- Las facturas se cargarán en la semana 5 -->
-                    <ul id="listaFacturas" class="lista">
-                        <li class="fila"><p class="detalle">Todavía no tienes facturas.</p></li>
-                    </ul>
+                    <!-- Las facturas del cliente (las pinta cliente.js con los datos de factura_sw.php) -->
+                    <ul id="listaFacturas" class="lista"></ul>
                 </section>
 
             </div>
