@@ -89,16 +89,35 @@ class Usuario
         return $filas;
     }
 
-    // Paginador (Sprint 7): una página de usuarios para la tabla del admin.
+    // Filtros (Sprint 7): el WHERE de la tabla de usuarios del admin. Lo usan getUsuariosPagina y contarUsuarios.
+    // El buscador mira el nombre O el email con LIKE '%texto%' (vacío = todos). El rol solo si se ha elegido uno
+    private function whereUsuarios($rol)
+    {
+        $where = "WHERE (u.nombre LIKE :nombre OR u.email LIKE :email)";
+        if ($rol != "") {
+            $where = $where . " AND u.rol = :rol";
+        }
+        return $where;
+    }
+
+    // Paginador (Sprint 7): una página de usuarios para la tabla del admin, con los filtros.
     // LIMIT = cuántas filas como mucho, OFFSET = cuántas se salta desde el principio
-    function getUsuariosPagina($desde, $porPagina)
+    function getUsuariosPagina($rol, $texto, $desde, $porPagina)
     {
         $sql = "SELECT u.id_usuario, u.email, u.nombre, u.rol, m.precio_hora
                 FROM usuario u
                 LEFT JOIN mecanico m ON m.id_usuario = u.id_usuario
+                " . $this->whereUsuarios($rol) . "
                 ORDER BY u.rol, u.nombre
                 LIMIT :porPagina OFFSET :desde";
         $stmt = $this->pdo->prepare($sql);
+        // el mismo texto se busca en el nombre y en el email (dos marcadores, uno para cada uno)
+        $textoBuscar = "%" . $texto . "%";
+        $stmt->bindParam(':nombre', $textoBuscar, PDO::PARAM_STR);
+        $stmt->bindParam(':email', $textoBuscar, PDO::PARAM_STR);
+        if ($rol != "") {
+            $stmt->bindParam(':rol', $rol, PDO::PARAM_STR);
+        }
         // LIMIT y OFFSET tienen que ir como numero (PARAM_INT); si no, PDO los pone entre comillas y da error
         $stmt->bindParam(':porPagina', $porPagina, PDO::PARAM_INT);
         $stmt->bindParam(':desde', $desde, PDO::PARAM_INT);
@@ -107,11 +126,17 @@ class Usuario
         return $filas;
     }
 
-    // Paginador (Sprint 7): cuántos usuarios hay en total, para saber cuántas páginas salen
-    function contarUsuarios()
+    // Paginador (Sprint 7): cuántos usuarios cumplen los filtros, para saber cuántas páginas salen
+    function contarUsuarios($rol, $texto)
     {
-        $sql = "SELECT COUNT(*) AS total FROM usuario";
+        $sql = "SELECT COUNT(*) AS total FROM usuario u " . $this->whereUsuarios($rol);
         $stmt = $this->pdo->prepare($sql);
+        $textoBuscar = "%" . $texto . "%";
+        $stmt->bindParam(':nombre', $textoBuscar, PDO::PARAM_STR);
+        $stmt->bindParam(':email', $textoBuscar, PDO::PARAM_STR);
+        if ($rol != "") {
+            $stmt->bindParam(':rol', $rol, PDO::PARAM_STR);
+        }
         $stmt->execute();
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
         return (int) $fila["total"];

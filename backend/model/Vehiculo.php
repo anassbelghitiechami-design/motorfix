@@ -70,16 +70,23 @@ class Vehiculo
         return $filas;
     }
 
-    // Paginador (Sprint 7): una página de vehículos para la tabla de la oficina.
+    // Paginador y filtros (Sprint 7): una página de vehículos para la tabla de la oficina,
+    // buscando por matrícula y por DNI del dueño con LIKE '%texto%' (vacío = todos).
     // LIMIT = cuántas filas como mucho, OFFSET = cuántas se salta desde el principio
-    function getVehiculosPagina($desde, $porPagina)
+    function getVehiculosPagina($dni, $matricula, $desde, $porPagina)
     {
-        $sql = "SELECT v.matricula, v.id_cliente, v.marca, v.modelo, v.anio, u.nombre AS cliente
+        $sql = "SELECT v.matricula, v.id_cliente, v.marca, v.modelo, v.anio, u.nombre AS cliente, cl.dni
                 FROM vehiculo v
                 JOIN usuario u ON u.id_usuario = v.id_cliente
+                JOIN cliente cl ON cl.id_usuario = v.id_cliente
+                WHERE cl.dni LIKE :dni AND v.matricula LIKE :matricula
                 ORDER BY u.nombre, v.matricula
                 LIMIT :porPagina OFFSET :desde";
         $stmt = $this->pdo->prepare($sql);
+        $textoDni = "%" . $dni . "%";
+        $textoMatricula = "%" . $matricula . "%";
+        $stmt->bindParam(':dni', $textoDni, PDO::PARAM_STR);
+        $stmt->bindParam(':matricula', $textoMatricula, PDO::PARAM_STR);
         // LIMIT y OFFSET tienen que ir como numero (PARAM_INT); si no, PDO los pone entre comillas y da error
         $stmt->bindParam(':porPagina', $porPagina, PDO::PARAM_INT);
         $stmt->bindParam(':desde', $desde, PDO::PARAM_INT);
@@ -88,11 +95,18 @@ class Vehiculo
         return $filas;
     }
 
-    // Paginador (Sprint 7): cuántos vehículos hay en total, para saber cuántas páginas salen
-    function contarVehiculos()
+    // Paginador (Sprint 7): cuántos vehículos cumplen los filtros, para saber cuántas páginas salen
+    function contarVehiculos($dni, $matricula)
     {
-        $sql = "SELECT COUNT(*) AS total FROM vehiculo";
+        $sql = "SELECT COUNT(*) AS total
+                FROM vehiculo v
+                JOIN cliente cl ON cl.id_usuario = v.id_cliente
+                WHERE cl.dni LIKE :dni AND v.matricula LIKE :matricula";
         $stmt = $this->pdo->prepare($sql);
+        $textoDni = "%" . $dni . "%";
+        $textoMatricula = "%" . $matricula . "%";
+        $stmt->bindParam(':dni', $textoDni, PDO::PARAM_STR);
+        $stmt->bindParam(':matricula', $textoMatricula, PDO::PARAM_STR);
         $stmt->execute();
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
         return (int) $fila["total"];

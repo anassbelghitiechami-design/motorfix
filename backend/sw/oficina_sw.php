@@ -30,9 +30,13 @@ switch ($request["action"]){
         $porPagina = 10;
         $pagina = isset($request["data"]["pagina"]) ? (int) $request["data"]["pagina"] : 1;
         $estado = isset($request["data"]["estado"]) ? $request["data"]["estado"] : "";
+        //Filtros (Sprint 7): DNI del cliente y matricula. Se pasan a mayusculas y sin espacios
+        //porque asi estan guardados (1234ABC, 12345678A): da igual si escriben "1234 abc"
+        $dni = isset($request["data"]["dni"]) ? strtoupper(str_replace(" ", "", $request["data"]["dni"])) : "";
+        $matricula = isset($request["data"]["matricula"]) ? strtoupper(str_replace(" ", "", $request["data"]["matricula"])) : "";
 
         $cita = new Cita();
-        $total = $cita->contarCitas($estado);
+        $total = $cita->contarCitas($estado, $dni, $matricula);
 
         //ceil redondea hacia arriba: 18 citas / 10 = 1,8 -> 2 paginas. Si no hay ninguna, hay 1 pagina vacia
         $totalPaginas = (int) max(1, ceil($total / $porPagina));
@@ -46,7 +50,7 @@ switch ($request["action"]){
         $desde = ($pagina - 1) * $porPagina;
 
         $data = [
-            "filas" => $cita->getCitasPagina($estado, $desde, $porPagina),
+            "filas" => $cita->getCitasPagina($estado, $dni, $matricula, $desde, $porPagina),
             "total" => $total,
             "pagina" => $pagina,
             "porPagina" => $porPagina
@@ -147,8 +151,12 @@ switch ($request["action"]){
         $porPagina = 10;
         $pagina = isset($request["data"]["pagina"]) ? (int) $request["data"]["pagina"] : 1;
 
+        //Filtros (Sprint 7): matricula y DNI del dueño, en mayusculas y sin espacios como en la BD
+        $dni = isset($request["data"]["dni"]) ? strtoupper(str_replace(" ", "", $request["data"]["dni"])) : "";
+        $matricula = isset($request["data"]["matricula"]) ? strtoupper(str_replace(" ", "", $request["data"]["matricula"])) : "";
+
         $vehiculo = new Vehiculo();
-        $total = $vehiculo->contarVehiculos();
+        $total = $vehiculo->contarVehiculos($dni, $matricula);
 
         $totalPaginas = (int) max(1, ceil($total / $porPagina));
         if ($pagina < 1) {
@@ -160,7 +168,7 @@ switch ($request["action"]){
         $desde = ($pagina - 1) * $porPagina;
 
         $data = [
-            "filas" => $vehiculo->getVehiculosPagina($desde, $porPagina),
+            "filas" => $vehiculo->getVehiculosPagina($dni, $matricula, $desde, $porPagina),
             "total" => $total,
             "pagina" => $pagina,
             "porPagina" => $porPagina

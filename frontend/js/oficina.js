@@ -22,11 +22,6 @@ const textosEstado = {
     finalizada: "Finalizada"
 };
 
-//al abrir la pagina pedimos los mecanicos (y despues las citas), los clientes y los vehiculos
-listarMecanicos();
-listarClientes();
-listarVehiculos();
-
 //al cambiar el filtro de estado se vuelven a pedir las citas desde la pagina 1
 //(con el paginador el filtro lo hace el servidor: si se filtrara aqui solo se filtrarian las 10 de la pagina)
 const filtroEstado = document.getElementById("filtroEstado");
@@ -34,6 +29,38 @@ filtroEstado.addEventListener("change", (event) => {
     paginaCitas = 1;
     listarCitas();
 });
+
+//Filtros (Sprint 7): buscadores por DNI y matricula. El evento "input" salta cada vez que se escribe
+//o se borra una letra, asi la tabla se va filtrando mientras escribes (siempre desde la pagina 1)
+const buscarDniCita = document.getElementById("buscarDniCita");
+buscarDniCita.addEventListener("input", (event) => {
+    paginaCitas = 1;
+    listarCitas();
+});
+
+const buscarMatriculaCita = document.getElementById("buscarMatriculaCita");
+buscarMatriculaCita.addEventListener("input", (event) => {
+    paginaCitas = 1;
+    listarCitas();
+});
+
+const buscarMatriculaVehiculo = document.getElementById("buscarMatriculaVehiculo");
+buscarMatriculaVehiculo.addEventListener("input", (event) => {
+    paginaVehiculos = 1;
+    listarVehiculos();
+});
+
+const buscarDniVehiculo = document.getElementById("buscarDniVehiculo");
+buscarDniVehiculo.addEventListener("input", (event) => {
+    paginaVehiculos = 1;
+    listarVehiculos();
+});
+
+//al abrir la pagina pedimos los mecanicos (y despues las citas), los clientes y los vehiculos.
+//Va despues de coger los filtros con getElementById porque listarVehiculos y listarCitas los leen
+listarMecanicos();
+listarClientes();
+listarVehiculos();
 
 //al boton Guardar vehículo le añadimos un escuchador tipo click
 const buttonGuardarVehiculo = document.getElementById("guardarVehiculo");
@@ -74,13 +101,15 @@ function listarMecanicos(){
 }
 
 
-//pide al servidor la pagina paginaCitas con el estado del filtro
+//pide al servidor la pagina paginaCitas con lo que haya en los filtros
 function listarCitas(){
     let request = {};
     request.action = "listarCitas";
     request.data = {
         pagina: paginaCitas,
-        estado: filtroEstado.value
+        estado: filtroEstado.value,
+        dni: buscarDniCita.value.trim(),
+        matricula: buscarMatriculaCita.value.trim()
     };
 
     fetch(urlOficina, {
@@ -168,7 +197,7 @@ function pintarCitas(){
     }
 
     if (citas.length == 0) {
-        tabla.appendChild(crearFilaVacia("No hay citas.", 7));
+        tabla.appendChild(crearFilaVacia("No hay citas con esos filtros.", 7));
     }
 }
 
@@ -388,12 +417,14 @@ function pintarClientes(clientes){
 
 // ---------- Vehiculos ----------
 
-//pide al servidor la pagina paginaVehiculos
+//pide al servidor la pagina paginaVehiculos con lo que haya en los buscadores
 function listarVehiculos(){
     let request = {};
     request.action = "listarVehiculos";
     request.data = {
-        pagina: paginaVehiculos
+        pagina: paginaVehiculos,
+        matricula: buscarMatriculaVehiculo.value.trim(),
+        dni: buscarDniVehiculo.value.trim()
     };
 
     fetch(urlOficina, {
@@ -431,7 +462,7 @@ function pintarVehiculos(vehiculos){
     tabla.textContent = "";
 
     if (vehiculos.length == 0) {
-        tabla.appendChild(crearFilaVacia("Todavía no hay vehículos.", 5));
+        tabla.appendChild(crearFilaVacia("No hay vehículos con esa búsqueda.", 5));
         return;
     }
 

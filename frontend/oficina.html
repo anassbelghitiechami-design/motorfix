@@ -48,16 +48,27 @@
         <section id="citas" class="seccion" aria-labelledby="tituloCitas">
             <div class="seccion-cabecera">
                 <h2 id="tituloCitas">Citas</h2>
-                <div class="campo">
-                    <label for="filtroEstado">Estado</label>
-                    <select id="filtroEstado">
-                        <option value="">Todas</option>
-                        <option value="pendiente">Pendientes</option>
-                        <option value="confirmada">Confirmadas</option>
-                        <option value="en_curso">En el taller</option>
-                        <option value="finalizada">Finalizadas</option>
-                        <option value="rechazada">Rechazadas</option>
-                    </select>
+                <!-- Filtros (Sprint 7): al cambiar cualquiera, oficina.js vuelve a pedir las citas desde la pagina 1 -->
+                <div class="filtros">
+                    <div class="campo">
+                        <label for="filtroEstado">Estado</label>
+                        <select id="filtroEstado">
+                            <option value="">Todas</option>
+                            <option value="pendiente">Pendientes</option>
+                            <option value="confirmada">Confirmadas</option>
+                            <option value="en_curso">En el taller</option>
+                            <option value="finalizada">Finalizadas</option>
+                            <option value="rechazada">Rechazadas</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="buscarDniCita">DNI</label>
+                        <input type="search" id="buscarDniCita" placeholder="12345678A" maxlength="9">
+                    </div>
+                    <div class="campo">
+                        <label for="buscarMatriculaCita">Matrícula</label>
+                        <input type="search" id="buscarMatriculaCita" placeholder="1234ABC" maxlength="10">
+                    </div>
                 </div>
             </div>
 
@@ -110,6 +121,17 @@
         <section id="vehiculos" class="seccion" aria-labelledby="tituloVehiculos">
             <div class="seccion-cabecera">
                 <h2 id="tituloVehiculos">Vehículos</h2>
+                <!-- Filtros (Sprint 7): buscar por matricula o por el DNI del dueño -->
+                <div class="filtros">
+                    <div class="campo">
+                        <label for="buscarMatriculaVehiculo">Matrícula</label>
+                        <input type="search" id="buscarMatriculaVehiculo" placeholder="1234ABC" maxlength="10">
+                    </div>
+                    <div class="campo">
+                        <label for="buscarDniVehiculo">DNI del dueño</label>
+                        <input type="search" id="buscarDniVehiculo" placeholder="12345678A" maxlength="9">
+                    </div>
+                </div>
             </div>
 
             <!-- Formulario para dar de alta un vehículo a un cliente que viene a la oficina -->

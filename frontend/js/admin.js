@@ -24,6 +24,20 @@ const textosEstado = {
 //Al cambiar un rol o un precio se vuelve a pedir la misma pagina, no la 1
 let paginaUsuarios = 1;
 
+//Filtros (Sprint 7): el rol y el buscador por nombre o email. Al cambiar cualquiera
+//se vuelven a pedir los usuarios desde la pagina 1 ("input" salta con cada letra que se escribe)
+const filtroRol = document.getElementById("filtroRol");
+filtroRol.addEventListener("change", (event) => {
+    paginaUsuarios = 1;
+    listarUsuarios();
+});
+
+const buscarUsuario = document.getElementById("buscarUsuario");
+buscarUsuario.addEventListener("input", (event) => {
+    paginaUsuarios = 1;
+    listarUsuarios();
+});
+
 //al abrir la pagina pedimos las metricas y los usuarios
 cargarMetricas();
 listarUsuarios();
@@ -99,12 +113,14 @@ function formatearEuros(numero){
 
 // ---------- Usuarios ----------
 
-//pide al servidor la pagina paginaUsuarios
+//pide al servidor la pagina paginaUsuarios con lo que haya en los filtros
 function listarUsuarios(){
     let request = {};
     request.action = "listarUsuarios";
     request.data = {
-        pagina: paginaUsuarios
+        pagina: paginaUsuarios,
+        rol: filtroRol.value,
+        texto: buscarUsuario.value.trim()
     };
 
     fetch(urlAdmin, {
@@ -144,6 +160,16 @@ function listarUsuarios(){
 function pintarUsuarios(usuarios){
     const tabla = document.getElementById("tablaUsuarios");
     tabla.textContent = "";
+
+    //con el buscador puede que no salga ninguno: una fila con el aviso que ocupa las 5 columnas
+    if (usuarios.length == 0) {
+        const fila = document.createElement("tr");
+        const celda = crearCelda(fila, "No hay usuarios con esa búsqueda.");
+        celda.colSpan = 5;
+        celda.className = "detalle";
+        tabla.appendChild(fila);
+        return;
+    }
 
     for (let i = 0; i < usuarios.length; i++) {
         const usuario = usuarios[i];

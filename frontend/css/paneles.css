@@ -133,8 +133,25 @@ p {
     align-items: center;
 }
 
-.seccion-cabecera .campo select {
+.seccion-cabecera .campo select,
+.seccion-cabecera .campo input {
     height: 40px;
+}
+
+/* Filtros (Sprint 7): los campos de busqueda en fila al lado del titulo (en movil bajan uno debajo de otro) */
+.filtros {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.filtros .campo input {
+    width: 150px;
+    font-size: 14px;
+}
+
+#buscarUsuario {
+    width: 200px;
 }
 
 /* ---------- Tablas ---------- */

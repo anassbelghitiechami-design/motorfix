@@ -98,28 +98,43 @@ class Cita
         return $filas;
     }
 
-    // Paginador (Sprint 7): devuelve solo una página de citas para la tabla de la oficina.
-    // LIMIT dice cuántas filas como mucho y OFFSET cuántas se salta desde el principio
-    // (página 1 -> OFFSET 0, página 2 -> OFFSET 10...). Si $estado viene vacío salen todas
-    function getCitasPagina($estado, $desde, $porPagina)
+    // Filtros (Sprint 7): el WHERE de las citas de la oficina. Lo usan getCitasPagina y contarCitas,
+    // asi el total del paginador cuenta lo mismo que se ve en la tabla.
+    // El DNI y la matricula van con LIKE '%texto%' (que contenga el texto): si vienen vacios, '%%' deja pasar todas.
+    // El estado solo se añade si se ha elegido uno
+    private function whereCitas($estado)
     {
-        $where = "";
+        $where = "WHERE cl.dni LIKE :dni AND c.matricula LIKE :matricula";
         if ($estado != "") {
-            $where = "WHERE c.estado = :estado";
+            $where = $where . " AND c.estado = :estado";
         }
+        return $where;
+    }
 
-        $sql = "SELECT c.id_cita, c.matricula, v.marca, v.modelo, cli.nombre AS cliente,
+    // Paginador (Sprint 7): devuelve solo una página de citas para la tabla de la oficina, con los filtros.
+    // LIMIT dice cuántas filas como mucho y OFFSET cuántas se salta desde el principio
+    // (página 1 -> OFFSET 0, página 2 -> OFFSET 10...)
+    function getCitasPagina($estado, $dni, $matricula, $desde, $porPagina)
+    {
+        $sql = "SELECT c.id_cita, c.matricula, v.marca, v.modelo, cli.nombre AS cliente, cl.dni,
                        c.id_mecanico, mec.nombre AS mecanico, c.fecha_hora, c.tipo_servicio, c.motivo, c.estado,
                        f.numero AS factura, f.total
                 FROM cita c
                 JOIN vehiculo v ON v.matricula = c.matricula
                 JOIN usuario cli ON cli.id_usuario = v.id_cliente
+                JOIN cliente cl ON cl.id_usuario = v.id_cliente
                 LEFT JOIN usuario mec ON mec.id_usuario = c.id_mecanico
                 LEFT JOIN factura f ON f.id_cita = c.id_cita
-                $where
+                " . $this->whereCitas($estado) . "
                 ORDER BY c.fecha_hora DESC
                 LIMIT :porPagina OFFSET :desde";
         $stmt = $this->pdo->prepare($sql);
+
+        // los % se ponen aqui, no en el texto del usuario
+        $textoDni = "%" . $dni . "%";
+        $textoMatricula = "%" . $matricula . "%";
+        $stmt->bindParam(':dni', $textoDni, PDO::PARAM_STR);
+        $stmt->bindParam(':matricula', $textoMatricula, PDO::PARAM_STR);
         if ($estado != "") {
             $stmt->bindParam(':estado', $estado, PDO::PARAM_STR);
         }
@@ -131,16 +146,20 @@ class Cita
         return $filas;
     }
 
-    // Paginador (Sprint 7): cuántas citas hay en total (con el mismo filtro), para saber cuántas páginas salen
-    function contarCitas($estado)
+    // Paginador (Sprint 7): cuántas citas cumplen los filtros, para saber cuántas páginas salen
+    function contarCitas($estado, $dni, $matricula)
     {
-        $where = "";
-        if ($estado != "") {
-            $where = "WHERE estado = :estado";
-        }
-
-        $sql = "SELECT COUNT(*) AS total FROM cita $where";
+        $sql = "SELECT COUNT(*) AS total
+                FROM cita c
+                JOIN vehiculo v ON v.matricula = c.matricula
+                JOIN cliente cl ON cl.id_usuario = v.id_cliente
+                " . $this->whereCitas($estado);
         $stmt = $this->pdo->prepare($sql);
+
+        $textoDni = "%" . $dni . "%";
+        $textoMatricula = "%" . $matricula . "%";
+        $stmt->bindParam(':dni', $textoDni, PDO::PARAM_STR);
+        $stmt->bindParam(':matricula', $textoMatricula, PDO::PARAM_STR);
         if ($estado != "") {
             $stmt->bindParam(':estado', $estado, PDO::PARAM_STR);
         }

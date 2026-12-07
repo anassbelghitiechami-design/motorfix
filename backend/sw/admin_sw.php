@@ -52,8 +52,12 @@ switch ($request["action"]){
         $porPagina = 10;
         $pagina = isset($request["data"]["pagina"]) ? (int) $request["data"]["pagina"] : 1;
 
+        //Filtros (Sprint 7): el rol elegido ("" = todos) y el texto del buscador (nombre o email)
+        $rol = isset($request["data"]["rol"]) ? $request["data"]["rol"] : "";
+        $texto = isset($request["data"]["texto"]) ? trim($request["data"]["texto"]) : "";
+
         $usuario = new Usuario();
-        $total = $usuario->contarUsuarios();
+        $total = $usuario->contarUsuarios($rol, $texto);
 
         //ceil redondea hacia arriba: 19 usuarios / 10 = 1,9 -> 2 paginas
         $totalPaginas = (int) max(1, ceil($total / $porPagina));
@@ -66,7 +70,7 @@ switch ($request["action"]){
         $desde = ($pagina - 1) * $porPagina;
 
         $data = [
-            "filas" => $usuario->getUsuariosPagina($desde, $porPagina),
+            "filas" => $usuario->getUsuariosPagina($rol, $texto, $desde, $porPagina),
             "total" => $total,
             "pagina" => $pagina,
             "porPagina" => $porPagina

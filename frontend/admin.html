@@ -88,6 +88,23 @@
         <section id="usuarios" class="seccion" aria-labelledby="tituloUsuarios">
             <div class="seccion-cabecera">
                 <h2 id="tituloUsuarios">Usuarios</h2>
+                <!-- Filtros (Sprint 7): al cambiar cualquiera, admin.js vuelve a pedir los usuarios desde la pagina 1 -->
+                <div class="filtros">
+                    <div class="campo">
+                        <label for="filtroRol">Rol</label>
+                        <select id="filtroRol">
+                            <option value="">Todos</option>
+                            <option value="admin">Administrador</option>
+                            <option value="oficina">Oficina</option>
+                            <option value="mecanico">Mecánico</option>
+                            <option value="cliente">Cliente</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="buscarUsuario">Buscar</label>
+                        <input type="search" id="buscarUsuario" placeholder="Nombre o email" maxlength="100">
+                    </div>
+                </div>
             </div>
 
             <div class="tabla-contenedor">
