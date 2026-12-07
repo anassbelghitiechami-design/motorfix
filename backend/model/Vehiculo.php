@@ -70,6 +70,34 @@ class Vehiculo
         return $filas;
     }
 
+    // Paginador (Sprint 7): una página de vehículos para la tabla de la oficina.
+    // LIMIT = cuántas filas como mucho, OFFSET = cuántas se salta desde el principio
+    function getVehiculosPagina($desde, $porPagina)
+    {
+        $sql = "SELECT v.matricula, v.id_cliente, v.marca, v.modelo, v.anio, u.nombre AS cliente
+                FROM vehiculo v
+                JOIN usuario u ON u.id_usuario = v.id_cliente
+                ORDER BY u.nombre, v.matricula
+                LIMIT :porPagina OFFSET :desde";
+        $stmt = $this->pdo->prepare($sql);
+        // LIMIT y OFFSET tienen que ir como numero (PARAM_INT); si no, PDO los pone entre comillas y da error
+        $stmt->bindParam(':porPagina', $porPagina, PDO::PARAM_INT);
+        $stmt->bindParam(':desde', $desde, PDO::PARAM_INT);
+        $stmt->execute();
+        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $filas;
+    }
+
+    // Paginador (Sprint 7): cuántos vehículos hay en total, para saber cuántas páginas salen
+    function contarVehiculos()
+    {
+        $sql = "SELECT COUNT(*) AS total FROM vehiculo";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+        return (int) $fila["total"];
+    }
+
     function updateVehiculo()
     {
         $sql = "UPDATE vehiculo SET id_cliente = :id_cliente, marca = :marca, modelo = :modelo, anio = :anio

@@ -48,8 +48,29 @@ switch ($request["action"]){
         break;
 
     case "listarUsuarios":
+        //Paginador (Sprint 7): el JS manda la pagina que quiere ver y se devuelven solo esos 10 usuarios
+        $porPagina = 10;
+        $pagina = isset($request["data"]["pagina"]) ? (int) $request["data"]["pagina"] : 1;
+
         $usuario = new Usuario();
-        $data = $usuario->getUsuarios();
+        $total = $usuario->contarUsuarios();
+
+        //ceil redondea hacia arriba: 19 usuarios / 10 = 1,9 -> 2 paginas
+        $totalPaginas = (int) max(1, ceil($total / $porPagina));
+        if ($pagina < 1) {
+            $pagina = 1;
+        }
+        if ($pagina > $totalPaginas) {
+            $pagina = $totalPaginas;
+        }
+        $desde = ($pagina - 1) * $porPagina;
+
+        $data = [
+            "filas" => $usuario->getUsuariosPagina($desde, $porPagina),
+            "total" => $total,
+            "pagina" => $pagina,
+            "porPagina" => $porPagina
+        ];
         $msg = "Usuarios obtenidos correctamente";
         break;
 

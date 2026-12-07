@@ -3,10 +3,15 @@
 
 const urlOficina = "../backend/sw/oficina_sw.php";
 
-//aqui se guardan las citas y los mecanicos que llegan del servidor,
-//asi al cambiar el filtro no hay que volver a pedirlos
+//aqui se guardan las citas de la pagina que se ve y los mecanicos que llegan del servidor
+//(los mecanicos se piden una vez y sirven para el desplegable de todas las paginas)
 let citas = [];
 let mecanicos = [];
+
+//Paginador (Sprint 7): la pagina que se esta viendo de cada tabla.
+//Al confirmar, rechazar o borrar se vuelve a pedir la misma pagina, no la 1
+let paginaCitas = 1;
+let paginaVehiculos = 1;
 
 //textos que se enseñan para cada estado de la BD
 const textosEstado = {
@@ -22,10 +27,12 @@ listarMecanicos();
 listarClientes();
 listarVehiculos();
 
-//al cambiar el filtro de estado volvemos a pintar las citas
+//al cambiar el filtro de estado se vuelven a pedir las citas desde la pagina 1
+//(con el paginador el filtro lo hace el servidor: si se filtrara aqui solo se filtrarian las 10 de la pagina)
 const filtroEstado = document.getElementById("filtroEstado");
 filtroEstado.addEventListener("change", (event) => {
-    pintarCitas();
+    paginaCitas = 1;
+    listarCitas();
 });
 
 //al boton Guardar vehículo le añadimos un escuchador tipo click
@@ -67,9 +74,14 @@ function listarMecanicos(){
 }
 
 
+//pide al servidor la pagina paginaCitas con el estado del filtro
 function listarCitas(){
     let request = {};
     request.action = "listarCitas";
+    request.data = {
+        pagina: paginaCitas,
+        estado: filtroEstado.value
+    };
 
     fetch(urlOficina, {
         method: "POST",
@@ -83,8 +95,14 @@ function listarCitas(){
         console.log(response);
 
         if (response.success) {
-            citas = response.data;
+            //ahora data trae {filas, total, pagina, porPagina}
+            citas = response.data.filas;
+            paginaCitas = response.data.pagina; //por si el servidor nos ha dado otra (la pagina ya no existia)
             pintarCitas();
+            pintarPaginador("paginadorCitas", response.data, (pagina) => {
+                paginaCitas = pagina;
+                listarCitas();
+            });
         } else {
             mostrarMensaje(response.msg, "error");
         }
@@ -96,22 +114,16 @@ function listarCitas(){
 }
 
 
-//pinta en #tablaCitas las citas del estado elegido en el filtro (o todas)
+//pinta en #tablaCitas las citas de la pagina (ya vienen filtradas por estado desde el servidor)
 //Como no sabemos cuantas citas hay, cada etiqueta se crea con createElement,
 //se le pone el dato con textContent (asi no se ejecuta como HTML) y se mete en la pagina con appendChild.
 //Son metodos del DOM, igual que getElementById (https://es.wikipedia.org/wiki/Document_Object_Model)
 function pintarCitas(){
     const tabla = document.getElementById("tablaCitas");
-    const estadoElegido = filtroEstado.value;
     tabla.textContent = ""; //borramos las filas que hubiera antes
 
-    let pintadas = 0;
     for (let i = 0; i < citas.length; i++) {
         const cita = citas[i];
-
-        if (estadoElegido != "" && cita.estado != estadoElegido) {
-            continue; //no es del estado del filtro, pasamos a la siguiente
-        }
 
         //una fila <tr> con una celda <td> por columna
         const fila = document.createElement("tr");
@@ -153,10 +165,9 @@ function pintarCitas(){
         }
 
         tabla.appendChild(fila);
-        pintadas++;
     }
 
-    if (pintadas == 0) {
+    if (citas.length == 0) {
         tabla.appendChild(crearFilaVacia("No hay citas.", 7));
     }
 }
@@ -377,9 +388,13 @@ function pintarClientes(clientes){
 
 // ---------- Vehiculos ----------
 
+//pide al servidor la pagina paginaVehiculos
 function listarVehiculos(){
     let request = {};
     request.action = "listarVehiculos";
+    request.data = {
+        pagina: paginaVehiculos
+    };
 
     fetch(urlOficina, {
         method: "POST",
@@ -393,7 +408,13 @@ function listarVehiculos(){
         console.log(response);
 
         if (response.success) {
-            pintarVehiculos(response.data);
+            //data trae {filas, total, pagina, porPagina}
+            paginaVehiculos = response.data.pagina;
+            pintarVehiculos(response.data.filas);
+            pintarPaginador("paginadorVehiculos", response.data, (pagina) => {
+                paginaVehiculos = pagina;
+                listarVehiculos();
+            });
         } else {
             mostrarMensaje(response.msg, "error");
         }
@@ -514,6 +535,74 @@ function borrarVehiculo(vehiculo){
         console.log("Hubo un problema con la peticion fetch:" + error.message);
         mostrarMensaje("No se ha podido conectar con el servidor", "error");
     });
+}
+
+
+// ---------- Paginador (Sprint 7) ----------
+
+//pinta debajo de una tabla el texto "Mostrando 11–20 de 47" y los botones « Anterior · 1 2 · Siguiente »
+//idDiv: el div donde va (paginadorCitas o paginadorVehiculos)
+//datos: lo que devuelve el servidor {filas, total, pagina, porPagina}
+//irAPagina: la funcion que se llama al pulsar un boton, con el numero de pagina (cada tabla pasa la suya)
+function pintarPaginador(idDiv, datos, irAPagina){
+    const paginador = document.getElementById(idDiv);
+    paginador.textContent = "";
+
+    //Math.ceil redondea hacia arriba: 18 / 10 = 1,8 -> 2 paginas
+    const totalPaginas = Math.ceil(datos.total / datos.porPagina);
+
+    //el texto de la izquierda
+    const texto = document.createElement("p");
+    texto.className = "paginador-texto";
+    if (datos.total == 0) {
+        texto.textContent = "No hay resultados";
+    } else {
+        const primera = (datos.pagina - 1) * datos.porPagina + 1;
+        //Math.min se queda con el mas pequeño: en la ultima pagina puede haber menos de 10
+        const ultima = Math.min(datos.pagina * datos.porPagina, datos.total);
+        texto.textContent = "Mostrando " + primera + "–" + ultima + " de " + datos.total;
+    }
+    paginador.appendChild(texto);
+
+    //si todo cabe en una pagina no hacen falta botones
+    if (totalPaginas <= 1) {
+        return;
+    }
+
+    const botones = document.createElement("div");
+    botones.className = "paginador-botones";
+
+    //Anterior: desactivado en la primera pagina
+    const anterior = crearBoton("« Anterior", "boton boton-secundario boton-pequeno");
+    anterior.disabled = datos.pagina == 1;
+    anterior.addEventListener("click", (event) => {
+        irAPagina(datos.pagina - 1);
+    });
+    botones.appendChild(anterior);
+
+    //un boton por pagina; el de la pagina actual va relleno de rojo
+    for (let i = 1; i <= totalPaginas; i++) {
+        const boton = crearBoton(i, "boton boton-pequeno");
+        if (i == datos.pagina) {
+            boton.setAttribute("aria-current", "page");
+        } else {
+            boton.className = "boton boton-secundario boton-pequeno";
+        }
+        boton.addEventListener("click", (event) => {
+            irAPagina(i);
+        });
+        botones.appendChild(boton);
+    }
+
+    //Siguiente: desactivado en la ultima pagina
+    const siguiente = crearBoton("Siguiente »", "boton boton-secundario boton-pequeno");
+    siguiente.disabled = datos.pagina == totalPaginas;
+    siguiente.addEventListener("click", (event) => {
+        irAPagina(datos.pagina + 1);
+    });
+    botones.appendChild(siguiente);
+
+    paginador.appendChild(botones);
 }
 
 

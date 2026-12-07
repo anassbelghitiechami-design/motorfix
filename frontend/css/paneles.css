@@ -202,6 +202,42 @@ p {
     border-width: 1px;
 }
 
+/* ---------- Paginador (Sprint 7) ---------- */
+
+/* debajo de cada tabla: el texto a la izquierda y los botones a la derecha (en movil bajan) */
+.paginador {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.paginador-texto {
+    margin: 0;
+    font-size: 14px;
+    color: var(--texto-secundario);
+}
+
+.paginador-botones {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* los botones con numero son estrechos */
+.paginador-botones .boton {
+    min-width: 36px;
+    padding: 0 10px;
+}
+
+/* Anterior en la primera pagina y Siguiente en la ultima */
+.paginador-botones .boton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: none;
+}
+
 /* input del precio por hora en la tabla de usuarios del admin */
 .input-precio {
     width: 90px;

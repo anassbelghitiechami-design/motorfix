@@ -89,6 +89,34 @@ class Usuario
         return $filas;
     }
 
+    // Paginador (Sprint 7): una página de usuarios para la tabla del admin.
+    // LIMIT = cuántas filas como mucho, OFFSET = cuántas se salta desde el principio
+    function getUsuariosPagina($desde, $porPagina)
+    {
+        $sql = "SELECT u.id_usuario, u.email, u.nombre, u.rol, m.precio_hora
+                FROM usuario u
+                LEFT JOIN mecanico m ON m.id_usuario = u.id_usuario
+                ORDER BY u.rol, u.nombre
+                LIMIT :porPagina OFFSET :desde";
+        $stmt = $this->pdo->prepare($sql);
+        // LIMIT y OFFSET tienen que ir como numero (PARAM_INT); si no, PDO los pone entre comillas y da error
+        $stmt->bindParam(':porPagina', $porPagina, PDO::PARAM_INT);
+        $stmt->bindParam(':desde', $desde, PDO::PARAM_INT);
+        $stmt->execute();
+        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $filas;
+    }
+
+    // Paginador (Sprint 7): cuántos usuarios hay en total, para saber cuántas páginas salen
+    function contarUsuarios()
+    {
+        $sql = "SELECT COUNT(*) AS total FROM usuario";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+        return (int) $fila["total"];
+    }
+
     // Devuelve true si el usuario del objeto ya esta en la tabla mecanico
     function esMecanico()
     {

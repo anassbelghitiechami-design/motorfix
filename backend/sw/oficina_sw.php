@@ -25,8 +25,32 @@ $data = [];
 
 switch ($request["action"]){
     case "listarCitas":
+        //Paginador (Sprint 7): el JS manda la pagina que quiere ver y el estado del filtro
+        //y se devuelven solo esas 10 citas, el total y la pagina
+        $porPagina = 10;
+        $pagina = isset($request["data"]["pagina"]) ? (int) $request["data"]["pagina"] : 1;
+        $estado = isset($request["data"]["estado"]) ? $request["data"]["estado"] : "";
+
         $cita = new Cita();
-        $data = $cita->getCitas();
+        $total = $cita->contarCitas($estado);
+
+        //ceil redondea hacia arriba: 18 citas / 10 = 1,8 -> 2 paginas. Si no hay ninguna, hay 1 pagina vacia
+        $totalPaginas = (int) max(1, ceil($total / $porPagina));
+        //si piden una pagina que no existe (por ejemplo la 3 cuando solo hay 2) se da la que toca
+        if ($pagina < 1) {
+            $pagina = 1;
+        }
+        if ($pagina > $totalPaginas) {
+            $pagina = $totalPaginas;
+        }
+        $desde = ($pagina - 1) * $porPagina;
+
+        $data = [
+            "filas" => $cita->getCitasPagina($estado, $desde, $porPagina),
+            "total" => $total,
+            "pagina" => $pagina,
+            "porPagina" => $porPagina
+        ];
         $msg = "Citas obtenidas correctamente";
         break;
 
@@ -119,8 +143,28 @@ switch ($request["action"]){
         break;
 
     case "listarVehiculos":
+        //Paginador (Sprint 7): igual que en listarCitas, de 10 en 10
+        $porPagina = 10;
+        $pagina = isset($request["data"]["pagina"]) ? (int) $request["data"]["pagina"] : 1;
+
         $vehiculo = new Vehiculo();
-        $data = $vehiculo->getVehiculos();
+        $total = $vehiculo->contarVehiculos();
+
+        $totalPaginas = (int) max(1, ceil($total / $porPagina));
+        if ($pagina < 1) {
+            $pagina = 1;
+        }
+        if ($pagina > $totalPaginas) {
+            $pagina = $totalPaginas;
+        }
+        $desde = ($pagina - 1) * $porPagina;
+
+        $data = [
+            "filas" => $vehiculo->getVehiculosPagina($desde, $porPagina),
+            "total" => $total,
+            "pagina" => $pagina,
+            "porPagina" => $porPagina
+        ];
         $msg = "Vehiculos obtenidos correctamente";
         break;
 

@@ -98,6 +98,57 @@ class Cita
         return $filas;
     }
 
+    // Paginador (Sprint 7): devuelve solo una página de citas para la tabla de la oficina.
+    // LIMIT dice cuántas filas como mucho y OFFSET cuántas se salta desde el principio
+    // (página 1 -> OFFSET 0, página 2 -> OFFSET 10...). Si $estado viene vacío salen todas
+    function getCitasPagina($estado, $desde, $porPagina)
+    {
+        $where = "";
+        if ($estado != "") {
+            $where = "WHERE c.estado = :estado";
+        }
+
+        $sql = "SELECT c.id_cita, c.matricula, v.marca, v.modelo, cli.nombre AS cliente,
+                       c.id_mecanico, mec.nombre AS mecanico, c.fecha_hora, c.tipo_servicio, c.motivo, c.estado,
+                       f.numero AS factura, f.total
+                FROM cita c
+                JOIN vehiculo v ON v.matricula = c.matricula
+                JOIN usuario cli ON cli.id_usuario = v.id_cliente
+                LEFT JOIN usuario mec ON mec.id_usuario = c.id_mecanico
+                LEFT JOIN factura f ON f.id_cita = c.id_cita
+                $where
+                ORDER BY c.fecha_hora DESC
+                LIMIT :porPagina OFFSET :desde";
+        $stmt = $this->pdo->prepare($sql);
+        if ($estado != "") {
+            $stmt->bindParam(':estado', $estado, PDO::PARAM_STR);
+        }
+        // LIMIT y OFFSET tienen que ir como numero (PARAM_INT); si no, PDO los pone entre comillas y da error
+        $stmt->bindParam(':porPagina', $porPagina, PDO::PARAM_INT);
+        $stmt->bindParam(':desde', $desde, PDO::PARAM_INT);
+        $stmt->execute();
+        $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $filas;
+    }
+
+    // Paginador (Sprint 7): cuántas citas hay en total (con el mismo filtro), para saber cuántas páginas salen
+    function contarCitas($estado)
+    {
+        $where = "";
+        if ($estado != "") {
+            $where = "WHERE estado = :estado";
+        }
+
+        $sql = "SELECT COUNT(*) AS total FROM cita $where";
+        $stmt = $this->pdo->prepare($sql);
+        if ($estado != "") {
+            $stmt->bindParam(':estado', $estado, PDO::PARAM_STR);
+        }
+        $stmt->execute();
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+        return (int) $fila["total"];
+    }
+
     // Devuelve la hoja de trabajo de un mecánico: las citas que tiene asignadas, con el vehículo y el cliente
     function getCitasMecanico($id_mecanico)
     {

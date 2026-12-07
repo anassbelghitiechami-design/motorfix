@@ -20,6 +20,10 @@ const textosEstado = {
     finalizada: "Finalizadas"
 };
 
+//Paginador (Sprint 7): la pagina de usuarios que se esta viendo.
+//Al cambiar un rol o un precio se vuelve a pedir la misma pagina, no la 1
+let paginaUsuarios = 1;
+
 //al abrir la pagina pedimos las metricas y los usuarios
 cargarMetricas();
 listarUsuarios();
@@ -95,9 +99,13 @@ function formatearEuros(numero){
 
 // ---------- Usuarios ----------
 
+//pide al servidor la pagina paginaUsuarios
 function listarUsuarios(){
     let request = {};
     request.action = "listarUsuarios";
+    request.data = {
+        pagina: paginaUsuarios
+    };
 
     fetch(urlAdmin, {
         method: "POST",
@@ -111,7 +119,13 @@ function listarUsuarios(){
         console.log(response);
 
         if (response.success) {
-            pintarUsuarios(response.data);
+            //data trae {filas, total, pagina, porPagina}
+            paginaUsuarios = response.data.pagina;
+            pintarUsuarios(response.data.filas);
+            pintarPaginador("paginadorUsuarios", response.data, (pagina) => {
+                paginaUsuarios = pagina;
+                listarUsuarios();
+            });
         } else {
             mostrarMensaje(response.msg, "error");
         }
@@ -262,6 +276,74 @@ function cambiarPrecioHora(usuario, nuevoPrecio){
         console.log("Hubo un problema con la peticion fetch:" + error.message);
         mostrarMensaje("No se ha podido conectar con el servidor", "error");
     });
+}
+
+
+// ---------- Paginador (Sprint 7) ----------
+
+//pinta debajo de la tabla el texto "Mostrando 11–19 de 19" y los botones « Anterior · 1 2 · Siguiente »
+//Es la misma funcion que en oficina.js (cada panel tiene sus funciones, como crearCelda)
+//idDiv: el div donde va. datos: lo que devuelve el servidor {filas, total, pagina, porPagina}
+//irAPagina: la funcion que se llama al pulsar un boton, con el numero de pagina
+function pintarPaginador(idDiv, datos, irAPagina){
+    const paginador = document.getElementById(idDiv);
+    paginador.textContent = "";
+
+    //Math.ceil redondea hacia arriba: 19 / 10 = 1,9 -> 2 paginas
+    const totalPaginas = Math.ceil(datos.total / datos.porPagina);
+
+    //el texto de la izquierda
+    const texto = document.createElement("p");
+    texto.className = "paginador-texto";
+    if (datos.total == 0) {
+        texto.textContent = "No hay resultados";
+    } else {
+        const primera = (datos.pagina - 1) * datos.porPagina + 1;
+        //Math.min se queda con el mas pequeño: en la ultima pagina puede haber menos de 10
+        const ultima = Math.min(datos.pagina * datos.porPagina, datos.total);
+        texto.textContent = "Mostrando " + primera + "–" + ultima + " de " + datos.total;
+    }
+    paginador.appendChild(texto);
+
+    //si todo cabe en una pagina no hacen falta botones
+    if (totalPaginas <= 1) {
+        return;
+    }
+
+    const botones = document.createElement("div");
+    botones.className = "paginador-botones";
+
+    //Anterior: desactivado en la primera pagina
+    const anterior = crearBoton("« Anterior", "boton boton-secundario boton-pequeno");
+    anterior.disabled = datos.pagina == 1;
+    anterior.addEventListener("click", (event) => {
+        irAPagina(datos.pagina - 1);
+    });
+    botones.appendChild(anterior);
+
+    //un boton por pagina; el de la pagina actual va relleno de rojo
+    for (let i = 1; i <= totalPaginas; i++) {
+        const boton = crearBoton(i, "boton boton-pequeno");
+        if (i == datos.pagina) {
+            boton.setAttribute("aria-current", "page");
+        } else {
+            boton.className = "boton boton-secundario boton-pequeno";
+        }
+        boton.addEventListener("click", (event) => {
+            irAPagina(i);
+        });
+        botones.appendChild(boton);
+    }
+
+    //Siguiente: desactivado en la ultima pagina
+    const siguiente = crearBoton("Siguiente »", "boton boton-secundario boton-pequeno");
+    siguiente.disabled = datos.pagina == totalPaginas;
+    siguiente.addEventListener("click", (event) => {
+        irAPagina(datos.pagina + 1);
+    });
+    botones.appendChild(siguiente);
+
+    paginador.appendChild(botones);
 }
 
 
